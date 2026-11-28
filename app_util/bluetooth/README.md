@@ -36,8 +36,12 @@ Files without a number are never run by hand (shared code, tests).
 | connect my saved device | `bash app_util/bluetooth/devices/02_connect_device.sh` |
 | the Bluetooth window (optional) | `bash app_util/bluetooth/open/01_open_bluetooth.sh` |
 | connected but no sound | `bash app_util/bluetooth/open/02_open_sound_settings.sh` |
+| install Bluetooth (fresh PC) | `bash app_util/bluetooth/setup/01_install_bluetooth.sh` |
+| reinstall (broken after an update) | `bash app_util/bluetooth/setup/02_reinstall_bluetooth.sh` |
+| remove Bluetooth, keep pairings | `bash app_util/bluetooth/setup/03_uninstall_bluetooth.sh` |
+| remove everything incl. pairings | `bash app_util/bluetooth/setup/04_uninstall_bluetooth_purge.sh` |
 
-Coming (epic PCMAKER-20): install / uninstall · on / off / at boot · adapter ·
+Coming (epic PCMAKER-20): on / off / at boot · adapter ·
 devices (disconnect · forget · battery) · audio profiles · keyboard/mouse · files · phone internet · backup of pairings.
 
 ## Folders
@@ -53,6 +57,7 @@ app_util/bluetooth/
 ├── devices/  01_pair_device · 02_connect_device (.sh) + devices.sh (sourced)
 │             devices.conf           ← your devices (name | MAC | kind) — written by 01, git-ignored
 ├── menu/     01_bluetooth_menu · 02/03 desktop launcher on/off
+├── setup/    01_install · 02_reinstall · 03_uninstall (keeps pairings) · 04_uninstall_purge (asks yes)
 └── open/     01_open_bluetooth · 02_open_sound_settings (.sh) + windows.sh (sourced) — optional windows
 ```
 

@@ -94,3 +94,15 @@ t_done() {
     fi
     printf '  \033[32m✓ PASS — %s/%s\033[0m\n' "$ok" "$T_COUNT"
 }
+
+t_scripts_ok() {   # folder "label" → one check: every .sh --help shows its header · bash -n · the ones you run numbered
+    local dir="$1" s out ok=0; FAKE_OUT=""
+    for s in "$dir"/*.sh; do
+        bash -n "$s" || { ok=1; FAKE_OUT+="bash -n: $(basename "$s")"$'\n'; }
+        grep -q 'bt_start' "$s" || continue                                   # sourced files have no --help
+        out="$(BT_NO_MIRROR_LOG=1 bash "$s" --help 2>&1 < /dev/null)" && [[ "$out" == *"$(basename "$s")"* ]] || { ok=1; FAKE_OUT+="$(basename "$s"): ${out:0:150}"$'\n'; }
+    done
+    local nums; nums="$(cd "$dir" && ls *.sh | grep -vE '^test_.*\.sh$' | grep -vE '^[0-9]{2}_' | while read -r f; do grep -q bt_start "$f" && echo "$f"; done)"
+    [ -z "$nums" ] || { ok=1; FAKE_OUT+="unnumbered: $nums"; }
+    t_check "$2 every script: --help · bash -n · the ones you run are numbered" $ok
+}
