@@ -53,9 +53,17 @@ Files without a number are never run by hand (shared code, tests).
 | adapter stuck → reload the driver | `bash app_util/bluetooth/adapter/07_reload_driver.sh` |
 | adapter stuck → reset it | `bash app_util/bluetooth/adapter/08_reset_adapter.sh` |
 | several adapters → use one | `bash app_util/bluetooth/adapter/09_use_adapter.sh` |
+| look for devices nearby | `bash app_util/bluetooth/devices/03_scan_devices.sh` |
+| my devices (connected · battery …) | `bash app_util/bluetooth/devices/04_list_devices.sh` |
+| disconnect a device | `bash app_util/bluetooth/devices/05_disconnect_device.sh` |
+| forget (unpair) a device | `bash app_util/bluetooth/devices/06_forget_device.sh` |
+| trust / untrust | `bash app_util/bluetooth/devices/07_trust_device.sh · 08_untrust_device.sh` |
+| block / unblock a device | `bash app_util/bluetooth/devices/09_block_device.sh · 10_unblock_device.sh` |
+| battery level | `bash app_util/bluetooth/devices/11_show_battery.sh` |
+| connect by itself at login (on / off) | `bash app_util/bluetooth/devices/12_auto_connect_at_login_on.sh · 13_auto_connect_at_login_off.sh` |
 
 Coming (epic PCMAKER-20):
-devices (disconnect · forget · battery) · audio profiles · keyboard/mouse · files · phone internet · backup of pairings.
+ audio profiles · keyboard/mouse · files · phone internet · backup of pairings.
 
 ## Folders
 
@@ -63,11 +71,13 @@ devices (disconnect · forget · battery) · audio profiles · keyboard/mouse ·
 app_util/bluetooth/
 ├── README.md · FIX_LOG.md           ← this file · every fix ever made, on any PC
 ├── lib/      bluetooth_common.sh    ← shared (sourced): detect environment · run · sudo · fix actions · mirror log
+│             devices_common.sh      ← shared (sourced): ready · info · pick · confirm · save · connect · pair flow
 │             fake_pc.sh · fake_program.sh   ← the fake PC the tests run on
 ├── check/    status · fix · 03_show_bluetooth_log · 04_show_bluetooth_version (.sh)
 │             checks.sh              ← the checks + known-fix lookup (sourced)
 │             known_fixes.conf       ← symptom | when | action | item — the project's memory of fixes
-├── devices/  01_pair_device · 02_connect_device (.sh) + devices.sh (sourced)
+├── devices/  01_pair · 02_connect · 03_scan · 04_list · 05_disconnect · 06_forget · 07/08 trust · 09/10 block ·
+│             11_show_battery · 12/13 auto_connect_at_login on/off
 │             devices.conf           ← your devices (name | MAC | kind) — written by 01, git-ignored
 ├── menu/     01_bluetooth_menu · 02/03 desktop launcher on/off
 ├── setup/    01_install · 02_reinstall · 03_uninstall (keeps pairings) · 04_uninstall_purge (asks yes)
