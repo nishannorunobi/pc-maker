@@ -40,8 +40,14 @@ Files without a number are never run by hand (shared code, tests).
 | reinstall (broken after an update) | `bash app_util/bluetooth/setup/02_reinstall_bluetooth.sh` |
 | remove Bluetooth, keep pairings | `bash app_util/bluetooth/setup/03_uninstall_bluetooth.sh` |
 | remove everything incl. pairings | `bash app_util/bluetooth/setup/04_uninstall_bluetooth_purge.sh` |
+| switch Bluetooth on | `bash app_util/bluetooth/power/01_turn_on_bluetooth.sh` |
+| switch it off (battery) | `bash app_util/bluetooth/power/02_turn_off_bluetooth.sh` |
+| restart it (first thing to try) | `bash app_util/bluetooth/power/03_restart_bluetooth.sh` |
+| start / not start at boot | `bash app_util/bluetooth/power/04_start_at_boot_on.sh · 05_start_at_boot_off.sh` |
+| block / unblock the radio | `bash app_util/bluetooth/power/06_block_radio.sh · 07_unblock_radio.sh` |
+| adapter powers on by itself | `bash app_util/bluetooth/power/08_auto_power_on_at_start.sh` |
 
-Coming (epic PCMAKER-20): on / off / at boot · adapter ·
+Coming (epic PCMAKER-20): adapter ·
 devices (disconnect · forget · battery) · audio profiles · keyboard/mouse · files · phone internet · backup of pairings.
 
 ## Folders
@@ -58,6 +64,7 @@ app_util/bluetooth/
 │             devices.conf           ← your devices (name | MAC | kind) — written by 01, git-ignored
 ├── menu/     01_bluetooth_menu · 02/03 desktop launcher on/off
 ├── setup/    01_install · 02_reinstall · 03_uninstall (keeps pairings) · 04_uninstall_purge (asks yes)
+├── power/    01_turn_on · 02_turn_off · 03_restart · 04/05 start_at_boot on/off · 06/07 radio block/unblock · 08_auto_power_on_at_start
 └── open/     01_open_bluetooth · 02_open_sound_settings (.sh) + windows.sh (sourced) — optional windows
 ```
 
