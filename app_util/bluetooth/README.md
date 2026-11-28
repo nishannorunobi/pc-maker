@@ -70,9 +70,12 @@ Files without a number are never run by hand (shared code, tests).
 | pair a keyboard / mouse | `bash app_util/bluetooth/input/01_pair_keyboard_mouse.sh` |
 | connect my keyboard / mouse | `bash app_util/bluetooth/input/02_connect_keyboard_mouse.sh` |
 | forget a keyboard / mouse | `bash app_util/bluetooth/input/03_forget_keyboard_mouse.sh` |
+| send a file to my phone | `bash app_util/bluetooth/files/01_send_file_to_phone.sh` |
+| receive files from my phone (on / off) | `bash app_util/bluetooth/files/02_receive_files_on.sh · 03_receive_files_off.sh` |
+| open the received files | `bash app_util/bluetooth/files/04_open_received_folder.sh` |
 
 Coming (epic PCMAKER-20):
- files · phone internet · backup of pairings.
+ phone internet · backup of pairings.
 
 ## Folders
 
@@ -94,6 +97,7 @@ app_util/bluetooth/
 ├── adapter/  01_adapter_info · 02_rename · 03/04 discoverable · 05/06 pairable · 07_reload_driver · 08_reset_adapter · 09_use_adapter
 ├── audio/    01_headphone_as_output · 02_hifi · 03_with_mic · 04_show_codec · 05_test_sound · 06/07 volume_sync on/off
 ├── input/    01_pair_keyboard_mouse · 02_connect · 03_forget
+├── files/    01_send_file_to_phone · 02/03 receive_files on/off · 04_open_received_folder
 └── open/     01_open_bluetooth · 02_open_sound_settings (.sh) + windows.sh (sourced) — optional windows
 ```
 
