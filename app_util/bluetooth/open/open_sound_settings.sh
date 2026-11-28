@@ -7,4 +7,10 @@
 # How         bash app_util/bluetooth/open/open_sound_settings.sh    (no sudo)
 # Story       PCMAKER-21 · epic PCMAKER-20
 # ─────────────────────────────────────────────────────────────────────────────
-STARTER="$0" exec python3 -u "$(dirname "$0")/open.py" sound "$@"
+set -uo pipefail
+source "$(cd "$(dirname "$0")" && pwd)/../lib/bluetooth_common.sh"
+source "$(cd "$(dirname "$0")" && pwd)/windows.sh"
+bt_start "$@"
+
+bt_environment
+bt_open_window sound

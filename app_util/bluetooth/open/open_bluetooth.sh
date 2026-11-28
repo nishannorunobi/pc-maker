@@ -8,4 +8,10 @@
 # Note        service not running → a ⚠ line: run check/fix_bluetooth.sh first
 # Story       PCMAKER-21 · epic PCMAKER-20
 # ─────────────────────────────────────────────────────────────────────────────
-STARTER="$0" exec python3 -u "$(dirname "$0")/open.py" bluetooth "$@"
+set -uo pipefail
+source "$(cd "$(dirname "$0")" && pwd)/../lib/bluetooth_common.sh"
+source "$(cd "$(dirname "$0")" && pwd)/windows.sh"
+bt_start "$@"
+
+bt_environment
+bt_open_window bluetooth

@@ -22,12 +22,16 @@ devices (pair · connect · forget · battery) · audio profiles · keyboard/mou
 ```
 app_util/bluetooth/
 ├── README.md · FIX_LOG.md           ← this file · every fix ever made, on any PC
-├── lib/      bluetooth_common.py    ← shared: detect environment · run · sudo · fix actions · mirror log
-│             fake_pc.py             ← the fake PC the tests run on
-├── check/    status · fix · show_bluetooth_log · show_bluetooth_version (.sh) + check.py
+├── lib/      bluetooth_common.sh    ← shared (sourced): detect environment · run · sudo · fix actions · mirror log
+│             fake_pc.sh · fake_program.sh   ← the fake PC the tests run on
+├── check/    status · fix · show_bluetooth_log · show_bluetooth_version (.sh)
+│             checks.sh              ← the checks + known-fix lookup (sourced)
 │             known_fixes.conf       ← symptom | when | action | item — the project's memory of fixes
-└── open/     open_bluetooth · open_sound_settings (.sh) + open.py
+└── open/     open_bluetooth · open_sound_settings (.sh) + windows.sh (sourced)
 ```
+
+All bash — pc-maker is hardware / system work (owner rule): only bash + the system's own tools are
+needed, so it runs on a fresh or broken PC where Python may be missing.
 
 ## How a fix is remembered
 

@@ -9,4 +9,11 @@
 # Test        bash app_util/bluetooth/check/test_check.sh            (fakes only)
 # Story       PCMAKER-21 · epic PCMAKER-20
 # ─────────────────────────────────────────────────────────────────────────────
-STARTER="$0" exec python3 -u "$(dirname "$0")/check.py" status "$@"
+set -uo pipefail
+source "$(cd "$(dirname "$0")" && pwd)/../lib/bluetooth_common.sh"
+source "$(cd "$(dirname "$0")" && pwd)/checks.sh"
+bt_start "$@"
+
+bt_environment
+bt_check_all
+bt_show
