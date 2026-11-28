@@ -73,9 +73,10 @@ Files without a number are never run by hand (shared code, tests).
 | send a file to my phone | `bash app_util/bluetooth/files/01_send_file_to_phone.sh` |
 | receive files from my phone (on / off) | `bash app_util/bluetooth/files/02_receive_files_on.sh · 03_receive_files_off.sh` |
 | open the received files | `bash app_util/bluetooth/files/04_open_received_folder.sh` |
+| use my phone's internet (on / off) | `bash app_util/bluetooth/network/01_phone_internet_on.sh · 02_phone_internet_off.sh` |
 
 Coming (epic PCMAKER-20):
- phone internet · backup of pairings.
+ backup of pairings.
 
 ## Folders
 
@@ -98,6 +99,7 @@ app_util/bluetooth/
 ├── audio/    01_headphone_as_output · 02_hifi · 03_with_mic · 04_show_codec · 05_test_sound · 06/07 volume_sync on/off
 ├── input/    01_pair_keyboard_mouse · 02_connect · 03_forget
 ├── files/    01_send_file_to_phone · 02/03 receive_files on/off · 04_open_received_folder
+├── network/  01/02 phone_internet on/off (Bluetooth tethering, NetworkManager)
 └── open/     01_open_bluetooth · 02_open_sound_settings (.sh) + windows.sh (sourced) — optional windows
 ```
 

@@ -115,11 +115,15 @@ case "$name" in
     obexd) [[ "$*" == *--nodetach* ]] && exec sleep 20 ;;
     hciconfig) [ "${2:-}" = reset ] || printf '%s:\tType: Primary  Bus: USB\n\tBD Address: 00:11:22:33:44:5%s  ACL MTU: 1021:4\n' "$1" "${1#hci}" ;;
     nmcli)
-        case "$1 $2" in
-            "-t -f") cat "$S/nm" ;;
-            "connection add") echo "${*: -1}" >> "$S/nm.added"; echo "Connection 'pc-maker' successfully added." ;;
-            "connection up")  grep -q "$3" "$S/nm" "$S/nm.added" 2>/dev/null || true; echo "Connection successfully activated" ;;
-            "connection down") echo "Connection '$3' successfully deactivated" ;;
+        touch "$S/nm" "$S/nm.active"
+        case "$*" in
+            "-t -f NAME connection show --active") cat "$S/nm.active" ;;
+            "-t -f NAME connection show")          cat "$S/nm" ;;
+            "connection add "*) n="$(sed -n 's/.*con-name \([^ ]*\).*/\1/p' <<< "$*")"; echo "$n" >> "$S/nm"; echo "Connection '$n' successfully added." ;;
+            "connection up "*)   grep -qxF "$3" "$S/nm" || { echo "Error: unknown connection '$3'."; exit 10; }
+                                 [ -f "$S/nm_fail" ] && [ "$(get nm_fail)" = 1 ] && { echo "Error: Connection activation failed: bluetooth tethering off?"; exit 4; }
+                                 echo "$3" >> "$S/nm.active"; echo "Connection successfully activated" ;;
+            "connection down "*) grep -vxF "$3" "$S/nm.active" > "$S/nm.x"; cat "$S/nm.x" > "$S/nm.active"; echo "Connection '$3' successfully deactivated." ;;
         esac ;;
 esac
 exit 0
