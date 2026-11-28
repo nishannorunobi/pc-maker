@@ -13,7 +13,7 @@
 BT_CHECK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BT_KNOWN_FIXES="${BT_KNOWN_FIXES:-$BT_CHECK_DIR/known_fixes.conf}"
 BT_FIX_LOG="${BT_FIX_LOG:-$BT_DIR/FIX_LOG.md}"
-BT_FIX_DOOR="bash app_util/bluetooth/check/fix_bluetooth.sh"
+BT_FIX_DOOR="bash app_util/bluetooth/check/02_fix_bluetooth.sh"
 
 _bt_add() { ROW_NAME+=("$1"); ROW_OK+=("$2"); ROW_TEXT+=("$3"); ROW_SYM+=("$4"); }
 
@@ -97,7 +97,7 @@ bt_show() {
     if [ $failed -gt 0 ]; then
         bt_say fail "✗ FAIL — $failed problem(s) · run: $BT_FIX_DOOR"; return 1
     fi
-    bt_say ok "✓ PASS — Bluetooth is ready · pair: bash app_util/bluetooth/open/open_bluetooth.sh"
+    bt_say ok "✓ PASS — Bluetooth is ready · pair: bash app_util/bluetooth/open/01_open_bluetooth.sh"
     return 0
 }
 

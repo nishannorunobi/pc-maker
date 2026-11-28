@@ -19,7 +19,7 @@ bt_open_window() {     # bluetooth | sound → 0 opened · 1 none found
     local kind="$1" list cmd names=""
     if [ "$kind" = "bluetooth" ] && [ "$BT_INIT" = "systemd" ]; then
         bt_run systemctl is-active bluetooth
-        [ "$BT_OUT" = "active" ] || bt_say warn "⚠ the bluetooth service is not running — run first: bash app_util/bluetooth/check/fix_bluetooth.sh"
+        [ "$BT_OUT" = "active" ] || bt_say warn "⚠ the bluetooth service is not running — run first: bash app_util/bluetooth/check/02_fix_bluetooth.sh"
     fi
     list="BT_WINDOWS_${kind}[@]"
     for cmd in "${!list}"; do
@@ -31,7 +31,7 @@ bt_open_window() {     # bluetooth | sound → 0 opened · 1 none found
         setsid $cmd >> "$log" 2>&1 < /dev/null &
         bt_say ok "✓ opened $cmd   (its messages → $log)"
         if [ "$kind" = "bluetooth" ]; then
-            bt_say info "pair: Search → pick the device → Pair → Trust → Connect · silent? bash app_util/bluetooth/open/open_sound_settings.sh"
+            bt_say info "pair: Search → pick the device → Pair → Trust → Connect · silent? bash app_util/bluetooth/open/02_open_sound_settings.sh"
         else
             bt_say info "Output Devices → the headphones · Configuration → High Fidelity (A2DP)"
         fi

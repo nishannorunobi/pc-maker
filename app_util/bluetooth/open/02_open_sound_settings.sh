@@ -1,19 +1,16 @@
 #!/bin/bash
 # ─────────────────────────────────────────────────────────────────────────────
-# status_bluetooth.sh — is Bluetooth ready on this PC? (looks only, changes nothing)
+# 02_open_sound_settings.sh — open the sound settings to send sound to the headphones
 #
-# What for    one look: adapter · driver · radio (rfkill) · package · start at boot · service ·
-#             adapter power · audio — each PASS / FAIL / SKIP, a FAIL says what to run
-# How         bash app_util/bluetooth/check/status_bluetooth.sh      (no sudo)
-# Errors      exit 0 = Bluetooth ready · exit 1 = something FAILs → bash app_util/bluetooth/check/fix_bluetooth.sh
-# Test        bash app_util/bluetooth/check/test_check.sh            (fakes only)
+# What for    connected but silent: choose the headphones as output · profile High Fidelity (A2DP)
+# Opens       pavucontrol · else GNOME / KDE sound settings
+# How         bash app_util/bluetooth/open/02_open_sound_settings.sh    (no sudo)
 # Story       PCMAKER-21 · epic PCMAKER-20
 # ─────────────────────────────────────────────────────────────────────────────
 set -uo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/../lib/bluetooth_common.sh"
-source "$(cd "$(dirname "$0")" && pwd)/checks.sh"
+source "$(cd "$(dirname "$0")" && pwd)/windows.sh"
 bt_start "$@"
 
 bt_environment
-bt_check_all
-bt_show
+bt_open_window sound
