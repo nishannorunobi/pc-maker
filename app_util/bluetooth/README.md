@@ -67,9 +67,12 @@ Files without a number are never run by hand (shared code, tests).
 | which codec / profile now | `bash app_util/bluetooth/audio/04_show_codec.sh` |
 | play a test sound | `bash app_util/bluetooth/audio/05_test_sound.sh` |
 | headphone buttons = PC volume (on / off) | `bash app_util/bluetooth/audio/06_volume_sync_on.sh · 07_volume_sync_off.sh` |
+| pair a keyboard / mouse | `bash app_util/bluetooth/input/01_pair_keyboard_mouse.sh` |
+| connect my keyboard / mouse | `bash app_util/bluetooth/input/02_connect_keyboard_mouse.sh` |
+| forget a keyboard / mouse | `bash app_util/bluetooth/input/03_forget_keyboard_mouse.sh` |
 
 Coming (epic PCMAKER-20):
- keyboard/mouse · files · phone internet · backup of pairings.
+ files · phone internet · backup of pairings.
 
 ## Folders
 
@@ -90,6 +93,7 @@ app_util/bluetooth/
 ├── power/    01_turn_on · 02_turn_off · 03_restart · 04/05 start_at_boot on/off · 06/07 radio block/unblock · 08_auto_power_on_at_start
 ├── adapter/  01_adapter_info · 02_rename · 03/04 discoverable · 05/06 pairable · 07_reload_driver · 08_reset_adapter · 09_use_adapter
 ├── audio/    01_headphone_as_output · 02_hifi · 03_with_mic · 04_show_codec · 05_test_sound · 06/07 volume_sync on/off
+├── input/    01_pair_keyboard_mouse · 02_connect · 03_forget
 └── open/     01_open_bluetooth · 02_open_sound_settings (.sh) + windows.sh (sourced) — optional windows
 ```
 
