@@ -21,7 +21,7 @@ bt_start "$@"
 STATUS="$HERE/01_status_bluetooth.sh"; FIX="$HERE/02_fix_bluetooth.sh"
 GOOD=(service=enabled active=1)
 has()    { [[ "$FAKE_OUT" == *"$1"* ]]; }
-log()    { cat "$FAKE/FIX_LOG.md" 2>/dev/null; }
+log()    { [ -f "$FAKE/FIX_LOG.md" ] && cat "$FAKE/FIX_LOG.md"; }
 changed() { grep -qE '^(sudo|apt-get|dnf|modprobe|rfkill) |^systemctl enable|power on|load-module' "$FAKE/calls.log"; }
 no_sudo() { ! grep -q '^sudo ' "$FAKE/calls.log"; }
 r() { "$@"; echo $?; }     # → 0 / 1 for t_check

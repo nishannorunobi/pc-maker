@@ -18,7 +18,7 @@ bt_start "$@"
 MENU="$HERE/01_bluetooth_menu.sh"
 has() { [[ "$FAKE_OUT" == *"$1"* ]]; }
 r() { "$@"; echo $?; }
-expected="$(cd "$BT_DIR" && ls -d */ | tr -d / | while read -r f; do ls "$f"/[0-9][0-9]_*.sh 2>/dev/null; done | grep -v '^menu/01_' | wc -l)"
+expected="$(cd "$BT_DIR" && ls -d */ | tr -d / | while read -r f; do for x in "$f"/[0-9][0-9]_*.sh; do [ -e "$x" ] && echo "$x"; done; done | grep -v '^menu/01_' | wc -l)"
 
 t_start "test_menu — app_util/bluetooth/menu/ on a fake PC"
 

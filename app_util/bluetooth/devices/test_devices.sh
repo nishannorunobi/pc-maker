@@ -26,7 +26,7 @@ TWO=(service=enabled active=1 "nearby=$SONY|Sony WH-1000XM4|audio-headset;$JBL|J
 has() { [[ "$FAKE_OUT" == *"$1"* ]]; }
 r() { "$@"; echo $?; }
 new() { fake_pc_new "$@"; FAKE_ENV=(BT_DEVICES_CONF="$FAKE/devices.conf" BT_SCAN_SECONDS=0); }
-conf() { cat "$FAKE/devices.conf" 2>/dev/null; }
+conf() { [ -f "$FAKE/devices.conf" ] && cat "$FAKE/devices.conf"; }
 pairs() { grep -c " pair " "$FAKE/calls.log"; }
 
 t_start "test_devices — app_util/bluetooth/devices/ on a fake PC"

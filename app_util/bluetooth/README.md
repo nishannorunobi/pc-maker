@@ -77,14 +77,15 @@ Files without a number are never run by hand (shared code, tests).
 | keep a copy of every pairing | `bash app_util/bluetooth/backup/01_backup_pairings.sh` |
 | bring the pairings back | `bash app_util/bluetooth/backup/02_restore_pairings.sh` |
 
-Coming (epic PCMAKER-20):
- backup of pairings.
+Every Bluetooth feature has its script (epic PCMAKER-20). Something missing? It becomes one more numbered script —
+the menu shows it by itself.
 
 ## Folders
 
 ```
 app_util/bluetooth/
 ├── README.md · FIX_LOG.md           ← this file · every fix ever made, on any PC
+├── test_all.sh · test_environments.sh  ← every test in one run · the 12-environment test
 ├── lib/      bluetooth_common.sh    ← shared (sourced): detect environment · run · sudo · fix actions · mirror log
 │             devices_common.sh      ← shared (sourced): ready · info · pick · confirm · save · connect · pair flow
 │             fake_pc.sh · fake_program.sh   ← the fake PC the tests run on
@@ -125,9 +126,11 @@ systemd · openrc — audio PulseAudio · PipeWire. Window: Blueman · GNOME · 
 
 ## Tests (fakes only — this PC is never changed)
 
-`bash app_util/bluetooth/check/test_check.sh` · `bash app_util/bluetooth/devices/test_devices.sh` ·
-`bash app_util/bluetooth/open/test_open.sh` ·
-`bash app_util/bluetooth/lib/test_bluetooth_common.sh`
+```
+bash app_util/bluetooth/test_all.sh            every folder's test + the 12-environment test → one PASS / FAIL
+bash app_util/bluetooth/<folder>/test_*.sh     one folder
+bash app_util/bluetooth/test_environments.sh   02_fix_bluetooth on apt · dnf · pacman × systemd · openrc × PulseAudio · PipeWire
+```
 
 Logs: inside the owner's workspace → `mountspace/logs/…` (the workspace mirror log); on any other PC →
 `pc-maker/logs/…` (git-ignored).
