@@ -10,3 +10,6 @@ __pycache__/
 
 # app_util/bluetooth/devices: your device addresses stay off the public repo
 app_util/bluetooth/devices/devices.conf
+
+# app_util/bluetooth/backup: pairing backups (device keys) stay off the public repo
+backups/

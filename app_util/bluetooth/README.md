@@ -74,6 +74,8 @@ Files without a number are never run by hand (shared code, tests).
 | receive files from my phone (on / off) | `bash app_util/bluetooth/files/02_receive_files_on.sh · 03_receive_files_off.sh` |
 | open the received files | `bash app_util/bluetooth/files/04_open_received_folder.sh` |
 | use my phone's internet (on / off) | `bash app_util/bluetooth/network/01_phone_internet_on.sh · 02_phone_internet_off.sh` |
+| keep a copy of every pairing | `bash app_util/bluetooth/backup/01_backup_pairings.sh` |
+| bring the pairings back | `bash app_util/bluetooth/backup/02_restore_pairings.sh` |
 
 Coming (epic PCMAKER-20):
  backup of pairings.
@@ -100,6 +102,7 @@ app_util/bluetooth/
 ├── input/    01_pair_keyboard_mouse · 02_connect · 03_forget
 ├── files/    01_send_file_to_phone · 02/03 receive_files on/off · 04_open_received_folder
 ├── network/  01/02 phone_internet on/off (Bluetooth tethering, NetworkManager)
+├── backup/   01_backup_pairings · 02_restore_pairings (→ pc-maker/backups/bluetooth/, git-ignored)
 └── open/     01_open_bluetooth · 02_open_sound_settings (.sh) + windows.sh (sourced) — optional windows
 ```
 
