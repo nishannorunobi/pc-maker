@@ -4,6 +4,7 @@
 #
 # Checks      T1–T2 status · T3–T17 fix (this PC's case first, then radio · driver · package · power ·
 #             audio · no known fix · a failing fix · openrc · dnf · unknown package manager) ·
+#             T25–T27 adapter Busy right after the service starts (retry) ·
 #             T18 log · T19 version · T20–T22 every script: --help · bash -n · T23 known_fixes.conf line 1
 # How         bash app_util/bluetooth/check/test_check.sh
 # Safe        a fake PC (lib/fake_pc.sh): temp tree + fake programs, PATH = the fakes + tools/ only —
@@ -112,6 +113,21 @@ fake_cleanup
 
 fake_pc_new "${GOOD[@]}"; fake_run "$HERE/04_show_bluetooth_version.sh"
 t_check "T19 version: bluetoothctl 5.72 · kernel · bluez 1.0-fake" "$(r eval '[ $FAKE_RC = 0 ] && has 5.72 && has 6.8.0-fake && has 1.0-fake')"
+fake_cleanup
+
+fake_pc_new "${GOOD[@]}" powered=0 busy=2; fake_run "$FIX"
+t_check "T25 fix: adapter busy twice (just started) → waits + tries again → fixed on try 3 (real case 2026-11-28)" \
+    "$(r eval '[ $FAKE_RC = 0 ] && [ "$(grep -c "^bluetoothctl power on" "$FAKE/calls.log")" = 3 ] && has "adapter busy" && log | grep -q "adapter_off.*| fixed |"')"
+fake_cleanup
+
+fake_pc_new "${GOOD[@]}" powered=0 busy=9; fake_run "$FIX"
+t_check "T26 fix: adapter busy for good → 5 tries, then 'failed' + the Busy error shown · exit 1" \
+    "$(r eval '[ $FAKE_RC = 1 ] && [ "$(grep -c "^bluetoothctl power on" "$FAKE/calls.log")" = 5 ] && has "org.bluez.Error.Busy" && log | grep -q "adapter_off.*| failed |"')"
+fake_cleanup
+
+fake_pc_new powered=0 busy=2; fake_run "$FIX"
+t_check "T27 fix: this PC's real run — service off + adapter Busy after start → service fixed, power on retried → ✓ PASS" \
+    "$(r eval '[ $FAKE_RC = 0 ] && fake_called "sudo systemctl enable --now bluetooth" && log | grep -q "service_disabled.*| fixed |" && log | grep -q "adapter_off.*| fixed |" && has "✓ PASS — Bluetooth is ready"')"
 fake_cleanup
 
 ok_help=0; ok_syntax=0; FAKE_OUT=""

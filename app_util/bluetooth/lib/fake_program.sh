@@ -40,7 +40,10 @@ case "$name" in
         case "$1" in
             --version) echo "bluetoothctl: 5.72" ;;
             show) echo "Controller AA:BB:CC:DD:EE:FF"; [ "$(cat "$S/powered")" = 1 ] && echo "	Powered: yes" || echo "	Powered: no" ;;
-            power) echo 1 > "$S/powered"; echo "Changing power on succeeded" ;;
+            power)
+                b="$(cat "$S/busy")"
+                if [ "$b" -gt 0 ]; then echo $((b - 1)) > "$S/busy"; echo "Failed to set power on: org.bluez.Error.Busy"; exit 1; fi
+                echo 1 > "$S/powered"; echo "Changing power on succeeded" ;;
         esac ;;
     rfkill)   echo 0 > "$R/sys/class/rfkill/rfkill0/soft" ;;
     modprobe) mkdir -p "$R/sys/module/${*: -1}" ;;

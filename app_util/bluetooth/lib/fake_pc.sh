@@ -5,7 +5,7 @@
 # What for    fake_pc_new key=value …   a temp tree (sys/ etc/ run/) + bin/ of fake programs → FAKE
 #                 service=enabled active=1 powered=0 adapter=0 soft=1 hard=1 init=openrc pkg=dnf|pacman
 #                 audio=pipewire|none packages="bluez …" modules="…" drivers="bluetooth btusb"
-#                 windows="blueman-manager pavucontrol" fail="sudo"
+#                 windows="blueman-manager pavucontrol" fail="sudo" busy=N (power on answers Busy N times)
 #             fake_run script args…     runs it with PATH = the fakes + tools/ only → FAKE_RC FAKE_OUT
 #             fake_calls                every fake program call, in order
 #             t_start · t_check · t_done   the PASS / FAIL list every test prints
@@ -16,13 +16,13 @@
 
 FAKE_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FAKE_PROGRAMS="systemctl sudo dpkg-query rpm pacman apt-get dnf pactl bluetoothctl rfkill modprobe journalctl dmesg uname rc-service rc-update blueman-manager pavucontrol gnome-control-center systemsettings"
-FAKE_TOOLS="bash sh cat grep sed awk mkdir rm tee date tr cut sort head tail basename dirname readlink ls env sleep touch wc id mktemp chmod ln find timeout setsid"
+FAKE_TOOLS="bash sh seq cat grep sed awk mkdir rm tee date tr cut sort head tail basename dirname readlink ls env sleep touch wc id mktemp chmod ln find timeout setsid"
 FAKE_ENV=()
 
 fake_pc_new() {
     local service=disabled active=0 powered=1 adapter=1 soft=0 hard=0 init=systemd pkg=apt audio=pulseaudio
     local packages="bluez blueman pulseaudio-module-bluetooth" modules="module-bluetooth-discover"
-    local drivers="bluetooth btusb" windows="blueman-manager pavucontrol" fail="" kv
+    local drivers="bluetooth btusb" windows="blueman-manager pavucontrol" fail="" busy=0 kv
     for kv in "$@"; do local "${kv%%=*}=${kv#*=}"; done
     FAKE="$(mktemp -d "${TMPDIR:-/tmp}/bt_fake_pc_XXXX")"
     local r="$FAKE/root" p t
@@ -33,7 +33,7 @@ fake_pc_new() {
     for p in $drivers; do mkdir -p "$r/sys/module/$p"; done
     echo bluetooth > "$r/sys/class/rfkill/rfkill0/type"; echo "$soft" > "$r/sys/class/rfkill/rfkill0/soft"; echo "$hard" > "$r/sys/class/rfkill/rfkill0/hard"
     [ "$service" = "enabled" ] && echo 1 > "$FAKE/state/enabled" || echo 0 > "$FAKE/state/enabled"
-    echo "$active" > "$FAKE/state/active"; echo "$powered" > "$FAKE/state/powered"; echo "$audio" > "$FAKE/state/audio"
+    echo "$active" > "$FAKE/state/active"; echo "$powered" > "$FAKE/state/powered"; echo "$audio" > "$FAKE/state/audio"; echo "$busy" > "$FAKE/state/busy"
     tr ' ' '\n' <<< "$packages" > "$FAKE/state/packages"; tr ' ' '\n' <<< "$modules" > "$FAKE/state/modules"
     tr ' ' '\n' <<< "$fail" > "$FAKE/state/fail"; : > "$FAKE/calls.log"
 
@@ -48,7 +48,7 @@ fake_pc_new() {
 
 fake_run() {       # script args… → FAKE_RC FAKE_OUT
     env -i PATH="$FAKE/bin:$FAKE/tools" HOME="$FAKE" LANG=C.UTF-8 BT_ROOT="$FAKE/root" FAKE_PC="$FAKE" \
-        BT_FIX_LOG="$FAKE/FIX_LOG.md" BT_LOG_DIR="$FAKE/logs" BT_NO_MIRROR_LOG=1 "${FAKE_ENV[@]}" \
+        BT_FIX_LOG="$FAKE/FIX_LOG.md" BT_LOG_DIR="$FAKE/logs" BT_NO_MIRROR_LOG=1 BT_RETRY_SLEEP=0 "${FAKE_ENV[@]}" \
         "$FAKE/tools/bash" "$@" > "$FAKE/out" 2>&1 < /dev/null
     FAKE_RC=$?
     FAKE_OUT="$(cat "$FAKE/out")"

@@ -77,14 +77,44 @@ bt_run() {
     return $BT_RC
 }
 
-bt_run_live() {    # [--sudo] program args…  → its exit code
-    local cmd=()
+bt_run_live() {    # [--sudo] program args…  → its exit code · its output also kept in BT_LIVE_OUT
+    local cmd=() rc tmp
     if [ "$1" = "--sudo" ]; then shift; [ "$(id -u)" != "0" ] && cmd=(sudo); fi
     cmd+=("$@")
+    BT_LIVE_OUT=""
     if ! bt_have "${cmd[0]}"; then bt_say fail "not found: ${cmd[0]}"; return 127; fi
     printf '  %s$ %s%s\n' "$DIM" "${cmd[*]}" "$OFF"
-    "${cmd[@]}" 2>&1 | sed 's/^/    /'
-    return "${PIPESTATUS[0]}"
+    tmp="$(mktemp)"
+    "${cmd[@]}" 2>&1 | tee "$tmp" | sed 's/^/    /'
+    rc="${PIPESTATUS[0]}"
+    BT_LIVE_OUT="$(cat "$tmp")"; rm -f "$tmp"
+    return "$rc"
+}
+
+# a just-started adapter answers "org.bluez.Error.Busy" for a moment (real case 2026-11-28, PCMAKER-21):
+# wait + try again instead of calling it failed · BT_RETRY_SLEEP / BT_RETRY_TRIES (the tests use 0 s)
+BT_RETRY_SLEEP="${BT_RETRY_SLEEP:-1}"
+BT_RETRY_TRIES="${BT_RETRY_TRIES:-5}"
+
+bt_run_live_retry() {  # like bt_run_live, but "Busy" → wait BT_RETRY_SLEEP s, up to BT_RETRY_TRIES tries
+    local n rc
+    for n in $(seq 1 "$BT_RETRY_TRIES"); do
+        bt_run_live "$@"; rc=$?
+        [ "$rc" = 0 ] && return 0
+        [[ "$BT_LIVE_OUT" == *Busy* ]] || return "$rc"
+        [ "$n" -lt "$BT_RETRY_TRIES" ] && { bt_say info "adapter busy (still starting) — try $((n + 1))/$BT_RETRY_TRIES in ${BT_RETRY_SLEEP}s"; sleep "$BT_RETRY_SLEEP"; }
+    done
+    return "$rc"
+}
+
+bt_wait_adapter() {    # after the service starts: wait (≤ BT_RETRY_TRIES × BT_RETRY_SLEEP s) until the adapter answers + is powered
+    local n
+    for n in $(seq 1 "$BT_RETRY_TRIES"); do
+        bt_run bluetoothctl show
+        [[ "$BT_OUT" == *"Powered: yes"* ]] && return 0
+        sleep "$BT_RETRY_SLEEP"
+    done
+    return 1
 }
 
 # ── environment ──────────────────────────────────────────────────────────────────
@@ -178,7 +208,9 @@ bt_do_action() {   # action arg → 0 when every command exited 0 (advice → 1:
     while read -r line <&3; do               # fd 3: sudo / apt-get never eat these lines
         # shellcheck disable=SC2086   # the command words are split on purpose
         if [ "${line%% *}" = "S" ]; then bt_run_live --sudo ${line#* } || rc=1
-        else bt_run_live ${line#* } || rc=1; fi
+        else bt_run_live_retry ${line#* } || rc=1; fi
     done 3<<< "$cmds"
+    # the service just started → give the adapter its moment before anything checks it again
+    [ "$1" = "service.enable" ] && [ $rc = 0 ] && { bt_wait_adapter || bt_say info "adapter not powered yet — the next fix powers it on"; }
     return $rc
 }
