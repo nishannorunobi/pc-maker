@@ -108,6 +108,7 @@ case "$name" in
     modprobe) if [ "$1" = "-r" ]; then rmdir "$R/sys/module/$2"; else mkdir -p "$R/sys/module/${*: -1}"; fi ;;
     journalctl|dmesg) echo "fake: Bluetooth: hci0: firmware loaded"; echo "fake: something else" ;;
     uname) echo "6.8.0-fake" ;;
+    hciconfig) [ "${2:-}" = reset ] || printf '%s:\tType: Primary  Bus: USB\n\tBD Address: 00:11:22:33:44:5%s  ACL MTU: 1021:4\n' "$1" "${1#hci}" ;;
     nmcli)
         case "$1 $2" in
             "-t -f") cat "$S/nm" ;;

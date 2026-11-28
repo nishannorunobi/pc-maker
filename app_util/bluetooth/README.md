@@ -46,8 +46,15 @@ Files without a number are never run by hand (shared code, tests).
 | start / not start at boot | `bash app_util/bluetooth/power/04_start_at_boot_on.sh · 05_start_at_boot_off.sh` |
 | block / unblock the radio | `bash app_util/bluetooth/power/06_block_radio.sh · 07_unblock_radio.sh` |
 | adapter powers on by itself | `bash app_util/bluetooth/power/08_auto_power_on_at_start.sh` |
+| see the adapter (name · address · driver) | `bash app_util/bluetooth/adapter/01_adapter_info.sh` |
+| change the name others see | `bash app_util/bluetooth/adapter/02_rename_adapter.sh` |
+| let others find / not find this PC | `bash app_util/bluetooth/adapter/03_discoverable_on.sh · 04_discoverable_off.sh` |
+| allow / stop new pairings | `bash app_util/bluetooth/adapter/05_pairable_on.sh · 06_pairable_off.sh` |
+| adapter stuck → reload the driver | `bash app_util/bluetooth/adapter/07_reload_driver.sh` |
+| adapter stuck → reset it | `bash app_util/bluetooth/adapter/08_reset_adapter.sh` |
+| several adapters → use one | `bash app_util/bluetooth/adapter/09_use_adapter.sh` |
 
-Coming (epic PCMAKER-20): adapter ·
+Coming (epic PCMAKER-20):
 devices (disconnect · forget · battery) · audio profiles · keyboard/mouse · files · phone internet · backup of pairings.
 
 ## Folders
@@ -65,6 +72,7 @@ app_util/bluetooth/
 ├── menu/     01_bluetooth_menu · 02/03 desktop launcher on/off
 ├── setup/    01_install · 02_reinstall · 03_uninstall (keeps pairings) · 04_uninstall_purge (asks yes)
 ├── power/    01_turn_on · 02_turn_off · 03_restart · 04/05 start_at_boot on/off · 06/07 radio block/unblock · 08_auto_power_on_at_start
+├── adapter/  01_adapter_info · 02_rename · 03/04 discoverable · 05/06 pairable · 07_reload_driver · 08_reset_adapter · 09_use_adapter
 └── open/     01_open_bluetooth · 02_open_sound_settings (.sh) + windows.sh (sourced) — optional windows
 ```
 
