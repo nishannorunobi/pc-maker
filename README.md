@@ -1,6 +1,9 @@
 # pc-maker
 
-Scripts and templates to set up a fresh Linux (Debian/Ubuntu) machine from scratch.
+Scripts and templates to set up a fresh Linux (Debian/Ubuntu) machine from scratch — and to fix it later,
+offline, by `bash <script>.sh` only (every fix Claude finds is saved here as a script).
+
+Plane: project **PCMAKER** (workspace myportfolio) — http://localhost:8080/myportfolio/projects/7418beeb-187f-4337-92cd-79671c64d699/issues/
 
 ---
 
@@ -33,6 +36,14 @@ pc-maker/
 │   ├── jdk/                                 ← jdk21/ · jdk25/ — java.sh · javac.sh (throwaway container)
 │   ├── maven/                               ← maven3.8/ · maven3.9/ — mvn.sh
 │   └── tests/                               ← auto tests (fakes only)
+├── app_util/                                ← apps + fixes, one folder per thing
+│   ├── bluetooth/                           ← EVERYTHING Bluetooth (see app_util/bluetooth/README.md)
+│   │   ├── check/                           ← status · fix · log · version + known_fixes.conf
+│   │   ├── open/                            ← Bluetooth window · sound settings
+│   │   ├── lib/                             ← shared: detect environment · fix actions · fake PC for tests
+│   │   └── FIX_LOG.md                       ← every fix ever made
+│   ├── browsers/                            ← chrome/ · firefox/ — download · start · stop · clean
+│   └── brightness/brightness_up_20.sh
 ├── pchealth/                                ← system monitoring scripts
 │   ├── disk_health.sh                       ← disk usage and storage report
 │   └── system_info.sh                       ← full system overview
