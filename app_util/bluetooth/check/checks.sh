@@ -97,7 +97,7 @@ bt_show() {
     if [ $failed -gt 0 ]; then
         bt_say fail "✗ FAIL — $failed problem(s) · run: $BT_FIX_DOOR"; return 1
     fi
-    bt_say ok "✓ PASS — Bluetooth is ready · pair: bash app_util/bluetooth/open/01_open_bluetooth.sh"
+    bt_say ok "✓ PASS — Bluetooth is ready · pair: bash app_util/bluetooth/devices/01_pair_device.sh · connect: devices/02_connect_device.sh"
     return 0
 }
 

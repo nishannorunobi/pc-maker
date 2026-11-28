@@ -6,6 +6,8 @@
 #                 service=enabled active=1 powered=0 adapter=0 soft=1 hard=1 init=openrc pkg=dnf|pacman
 #                 audio=pipewire|none packages="bluez …" modules="…" drivers="bluetooth btusb"
 #                 windows="blueman-manager pavucontrol" fail="sudo" busy=N (power on answers Busy N times)
+#                 nearby="MAC|name|icon;…" paired="MAC …" connected="MAC …" connect_busy=N connect_fail=1
+#             FAKE_INPUT="\n2\n"           what you would type (Enter, then 2 …)
 #             fake_run script args…     runs it with PATH = the fakes + tools/ only → FAKE_RC FAKE_OUT
 #             fake_calls                every fake program call, in order
 #             t_start · t_check · t_done   the PASS / FAIL list every test prints
@@ -22,7 +24,7 @@ FAKE_ENV=()
 fake_pc_new() {
     local service=disabled active=0 powered=1 adapter=1 soft=0 hard=0 init=systemd pkg=apt audio=pulseaudio
     local packages="bluez blueman pulseaudio-module-bluetooth" modules="module-bluetooth-discover"
-    local drivers="bluetooth btusb" windows="blueman-manager pavucontrol" fail="" busy=0 kv
+    local drivers="bluetooth btusb" windows="blueman-manager pavucontrol" fail="" busy=0 nearby="" paired="" connected="" connect_busy=0 connect_fail=0 kv
     for kv in "$@"; do local "${kv%%=*}=${kv#*=}"; done
     FAKE="$(mktemp -d "${TMPDIR:-/tmp}/bt_fake_pc_XXXX")"
     local r="$FAKE/root" p t
@@ -36,6 +38,15 @@ fake_pc_new() {
     echo "$active" > "$FAKE/state/active"; echo "$powered" > "$FAKE/state/powered"; echo "$audio" > "$FAKE/state/audio"; echo "$busy" > "$FAKE/state/busy"
     tr ' ' '\n' <<< "$packages" > "$FAKE/state/packages"; tr ' ' '\n' <<< "$modules" > "$FAKE/state/modules"
     tr ' ' '\n' <<< "$fail" > "$FAKE/state/fail"; : > "$FAKE/calls.log"
+    echo "$connect_busy" > "$FAKE/state/connect_busy"; echo "$connect_fail" > "$FAKE/state/connect_fail"
+    : > "$FAKE/state/devices"                       # MAC|name|icon|paired|trusted|connected
+    local dev mac pd cn
+    IFS=';' read -ra devs <<< "$nearby"
+    for dev in "${devs[@]}"; do
+        mac="${dev%%|*}"; pd=no; cn=no
+        [[ " $paired " == *" $mac "* ]] && pd=yes; [[ " $connected " == *" $mac "* ]] && cn=yes
+        echo "$dev|$pd|$pd|$cn" >> "$FAKE/state/devices"
+    done
 
     local skip=" "
     case "$pkg" in apt) skip+="dnf pacman rpm " ;; dnf) skip+="apt-get dpkg-query pacman " ;; pacman) skip+="apt-get dpkg-query dnf rpm " ;; esac
@@ -49,14 +60,14 @@ fake_pc_new() {
 fake_run() {       # script args… → FAKE_RC FAKE_OUT
     env -i PATH="$FAKE/bin:$FAKE/tools" HOME="$FAKE" LANG=C.UTF-8 BT_ROOT="$FAKE/root" FAKE_PC="$FAKE" \
         BT_FIX_LOG="$FAKE/FIX_LOG.md" BT_LOG_DIR="$FAKE/logs" BT_NO_MIRROR_LOG=1 BT_RETRY_SLEEP=0 "${FAKE_ENV[@]}" \
-        "$FAKE/tools/bash" "$@" > "$FAKE/out" 2>&1 < /dev/null
+        "$FAKE/tools/bash" "$@" > "$FAKE/out" 2>&1 < <(printf '%b' "${FAKE_INPUT:-}")
     FAKE_RC=$?
     FAKE_OUT="$(cat "$FAKE/out")"
 }
 
 fake_calls() { cat "$FAKE/calls.log"; }
 fake_called() { grep -qxF -- "$1" "$FAKE/calls.log"; }               # this exact call happened
-fake_cleanup() { rm -rf "$FAKE"; FAKE_ENV=(); }
+fake_cleanup() { rm -rf "$FAKE"; FAKE_ENV=(); FAKE_INPUT=""; }
 
 # ── the PASS / FAIL list ─────────────────────────────────────────────────────────
 t_start() { T_COUNT=0; T_FAILED=(); printf '\n\033[1m%s\033[0m\n\033[36m%s\033[0m\n' "$1" "────────────────────────────────────────────────────────────"; }

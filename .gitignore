@@ -7,3 +7,6 @@ dockerspace/.cache/
 # app_util/bluetooth (and every script on a PC outside the workspace): mirror logs
 logs/
 __pycache__/
+
+# app_util/bluetooth/devices: your device addresses stay off the public repo
+app_util/bluetooth/devices/devices.conf

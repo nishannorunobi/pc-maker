@@ -39,7 +39,8 @@ pc-maker/
 ├── app_util/                                ← apps + fixes, one folder per thing
 │   ├── bluetooth/                           ← EVERYTHING Bluetooth (see app_util/bluetooth/README.md)
 │   │   ├── check/                           ← status · fix · log · version + known_fixes.conf
-│   │   ├── open/                            ← Bluetooth window · sound settings
+│   │   ├── devices/                         ← pair · connect (no window needed)
+│   │   ├── open/                            ← Bluetooth window · sound settings (optional)
 │   │   ├── lib/                             ← shared (bash): detect environment · fix actions · fake PC for tests
 │   │   └── FIX_LOG.md                       ← every fix ever made
 │   ├── browsers/                            ← chrome/ · firefox/ — download · start · stop · clean

@@ -37,13 +37,30 @@ case "$name" in
             load-module) echo "$2" >> "$S/modules"; echo 42 ;;
         esac ;;
     bluetoothctl)
-        case "$1" in
+        while [ "${1:-}" = "--agent" ] || [ "${1:-}" = "--timeout" ]; do shift 2; done
+        D="$S/devices"
+        field() { grep -F "$1|" "$D" | head -n 1 | cut -d'|' -f"$2"; }
+        setf() { awk -F'|' -v OFS='|' -v m="$1" -v f="$2" -v v="$3" '$1 == m { $f = v } 1' "$D" > "$D.new"; cat "$D.new" > "$D"; rm "$D.new"; }
+        case "${1:-}" in
             --version) echo "bluetoothctl: 5.72" ;;
             show) echo "Controller AA:BB:CC:DD:EE:FF"; [ "$(cat "$S/powered")" = 1 ] && echo "	Powered: yes" || echo "	Powered: no" ;;
             power)
                 b="$(cat "$S/busy")"
                 if [ "$b" -gt 0 ]; then echo $((b - 1)) > "$S/busy"; echo "Failed to set power on: org.bluez.Error.Busy"; exit 1; fi
                 echo 1 > "$S/powered"; echo "Changing power on succeeded" ;;
+            scan) while IFS='|' read -r m n _; do echo "[NEW] Device $m $n"; done < "$D" ;;
+            devices) while IFS='|' read -r m n _; do echo "Device $m $n"; done < "$D" ;;
+            info)
+                [ -n "$(field "$2" 1)" ] || { echo "Device $2 not available"; exit 1; }
+                printf 'Device %s (public)\n\tName: %s\n\tIcon: %s\n\tPaired: %s\n\tTrusted: %s\n\tConnected: %s\n' \
+                    "$2" "$(field "$2" 2)" "$(field "$2" 3)" "$(field "$2" 4)" "$(field "$2" 5)" "$(field "$2" 6)" ;;
+            pair)  setf "$2" 4 yes; echo "Pairing successful" ;;
+            trust) setf "$2" 5 yes; echo "Changing $2 trust succeeded" ;;
+            connect)
+                b="$(cat "$S/connect_busy")"
+                if [ "$b" -gt 0 ]; then echo $((b - 1)) > "$S/connect_busy"; echo "Failed to connect: org.bluez.Error.Busy"; exit 1; fi
+                [ "$(cat "$S/connect_fail")" = 1 ] && { echo "Failed to connect: org.bluez.Error.Failed br-connection-page-timeout"; exit 1; }
+                setf "$2" 6 yes; echo "Connection successful" ;;
         esac ;;
     rfkill)   echo 0 > "$R/sys/class/rfkill/rfkill0/soft" ;;
     modprobe) mkdir -p "$R/sys/module/${*: -1}" ;;

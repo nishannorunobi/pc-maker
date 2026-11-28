@@ -6,11 +6,13 @@ Plane: epic [2] PCMAKER-20 · story [2.1] PCMAKER-21 — http://localhost:8080/m
 ## ▶️ Start here — the usual order
 
 ```
-1  bash app_util/bluetooth/check/01_status_bluetooth.sh     what is wrong?        (looks only)
-2  bash app_util/bluetooth/check/02_fix_bluetooth.sh        fix it                (asks sudo)
-3  bash app_util/bluetooth/open/01_open_bluetooth.sh        pair the headphones
-4  bash app_util/bluetooth/open/02_open_sound_settings.sh   only if no sound
+1  bash app_util/bluetooth/check/01_status_bluetooth.sh     what is wrong?          (looks only)
+2  bash app_util/bluetooth/check/02_fix_bluetooth.sh        fix it                  (asks sudo)
+3  bash app_util/bluetooth/devices/01_pair_device.sh        pair new headphones     (once)
+4  bash app_util/bluetooth/devices/02_connect_device.sh     connect them            (every day)
 ```
+
+Everything works from the terminal — the windows in `open/` are only an extra.
 
 Numbers = the order inside a folder (`01_`, `02_` … — a step added later between two gets `02_b_`).
 Files without a number are never run by hand (shared code, tests).
@@ -23,11 +25,13 @@ Files without a number are never run by hand (shared code, tests).
 | **fix Bluetooth** (headphones won't connect, no icon …) | `bash app_util/bluetooth/check/02_fix_bluetooth.sh` |
 | see what the service / driver said | `bash app_util/bluetooth/check/03_show_bluetooth_log.sh` |
 | see versions (bluez · kernel · driver · packages) | `bash app_util/bluetooth/check/04_show_bluetooth_version.sh` |
-| pair / connect a device | `bash app_util/bluetooth/open/01_open_bluetooth.sh` |
+| pair a new device (headphones …) | `bash app_util/bluetooth/devices/01_pair_device.sh` |
+| connect my saved device | `bash app_util/bluetooth/devices/02_connect_device.sh` |
+| the Bluetooth window (optional) | `bash app_util/bluetooth/open/01_open_bluetooth.sh` |
 | connected but no sound | `bash app_util/bluetooth/open/02_open_sound_settings.sh` |
 
 Coming (epic PCMAKER-20): menu + desktop launcher · install / uninstall · on / off / at boot · adapter ·
-devices (pair · connect · forget · battery) · audio profiles · keyboard/mouse · files · phone internet · backup of pairings.
+devices (disconnect · forget · battery) · audio profiles · keyboard/mouse · files · phone internet · backup of pairings.
 
 ## Folders
 
@@ -39,7 +43,9 @@ app_util/bluetooth/
 ├── check/    status · fix · 03_show_bluetooth_log · 04_show_bluetooth_version (.sh)
 │             checks.sh              ← the checks + known-fix lookup (sourced)
 │             known_fixes.conf       ← symptom | when | action | item — the project's memory of fixes
-└── open/     01_open_bluetooth · 02_open_sound_settings (.sh) + windows.sh (sourced)
+├── devices/  01_pair_device · 02_connect_device (.sh) + devices.sh (sourced)
+│             devices.conf           ← your devices (name | MAC | kind) — written by 01, git-ignored
+└── open/     01_open_bluetooth · 02_open_sound_settings (.sh) + windows.sh (sourced) — optional windows
 ```
 
 All bash — pc-maker is hardware / system work (owner rule): only bash + the system's own tools are
@@ -61,7 +67,8 @@ systemd · openrc — audio PulseAudio · PipeWire. Window: Blueman · GNOME · 
 
 ## Tests (fakes only — this PC is never changed)
 
-`bash app_util/bluetooth/check/test_check.sh` · `bash app_util/bluetooth/open/test_open.sh` ·
+`bash app_util/bluetooth/check/test_check.sh` · `bash app_util/bluetooth/devices/test_devices.sh` ·
+`bash app_util/bluetooth/open/test_open.sh` ·
 `bash app_util/bluetooth/lib/test_bluetooth_common.sh`
 
 Logs: inside the owner's workspace → `mountspace/logs/…` (the workspace mirror log); on any other PC →
