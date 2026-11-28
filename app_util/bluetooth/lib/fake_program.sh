@@ -63,7 +63,11 @@ case "$name" in
             load-module) echo "$2" >> "$S/modules"; echo 42 ;;
             set-default-sink) put default_sink "$2" ;;
             move-sink-input) : ;;
-            set-card-profile) grep -q "^		$3: " "$S/cards" || { echo "Failure: No such entity"; exit 1; }; put profile "$3" ;;
+            set-card-profile)
+                grep -q "^		$3: " "$S/cards" || { echo "Failure: No such entity"; exit 1; }
+                awk -v c="$2" -v p="$3" '/^\tName: /{cur=substr($0,8)} /^\tActive Profile: / && cur==c {$0="\tActive Profile: " p} {print}' "$S/cards" > "$S/cards.new"
+                cat "$S/cards.new" > "$S/cards"; rm "$S/cards.new" ;;
+            get-default-sink) cat "$S/default_sink" ;;
         esac ;;
     bluetoothctl)
         while [ "${1:-}" = "--agent" ] || [ "${1:-}" = "--timeout" ]; do shift 2; done

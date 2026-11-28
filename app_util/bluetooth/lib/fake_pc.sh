@@ -43,7 +43,7 @@ fake_pc_new() {
     echo "fake-pc" > "$FAKE/state/alias"; echo no > "$FAKE/state/discoverable"; echo yes > "$FAKE/state/pairable"
     echo "Controller AA:BB:CC:DD:EE:FF fake-pc [default]" > "$FAKE/state/controllers"
     tr ' ' '\n' <<< "$sinks" > "$FAKE/state/sinks"; echo "7	0	3	protocol-native.c	float32le 2ch 48000Hz" > "$FAKE/state/sink_inputs"
-    printf '%b' "$cards" > "$FAKE/state/cards"; : > "$FAKE/state/nm"
+    printf '%b' "$cards" > "$FAKE/state/cards"; : > "$FAKE/state/nm"; echo "${sinks%% *}" > "$FAKE/state/default_sink"
     : > "$FAKE/state/devices"                       # MAC|name|icon|paired|trusted|connected|blocked|battery
     local dev mac pd cn
     IFS=';' read -ra devs <<< "$nearby"
