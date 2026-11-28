@@ -36,7 +36,7 @@ fake_cleanup
 
 new "${TWO[@]}"; FAKE_INPUT="\n2\n"; fake_run "$PAIR"
 t_check "D2 pair: 2 found, you type 2 → JBL paired · trusted · connected · saved in devices.conf · exit 0" \
-    "$(r eval '[ $FAKE_RC = 0 ] && fake_called "bluetoothctl --agent NoInputNoOutput pair $JBL" && fake_called "bluetoothctl trust $JBL" && fake_called "bluetoothctl connect $JBL" && conf | grep -qF "JBL Flip 5 | $JBL | audio-card" && has "play some sound" && ! grep -qE " (pair|connect) $SONY" "$FAKE/calls.log"')"
+    "$(r eval '[ $FAKE_RC = 0 ] && fake_called "bluetoothctl --agent NoInputNoOutput pair $JBL" && fake_called "bluetoothctl trust $JBL" && fake_called "bluetoothctl connect $JBL" && conf | grep -qF "JBL Flip 5 | $JBL | audio" && has "play some sound" && ! grep -qE " (pair|connect) $SONY" "$FAKE/calls.log"')"
 fake_cleanup
 
 new service=enabled active=1; FAKE_INPUT="\n1\n"; fake_run "$PAIR"
@@ -44,8 +44,8 @@ t_check "D3 pair: nothing found → 'pairing mode … close by?' · exit 1" "$(r
 fake_cleanup
 
 new "${TWO[@]}"; FAKE_INPUT="\n9\nx\n0\n"; fake_run "$PAIR"
-t_check "D4 pair: 3 wrong answers (9 · x · 0) → 'no device chosen' · exit 1 · nothing paired" \
-    "$(r eval '[ $FAKE_RC = 1 ] && has "no device chosen" && [ "$(pairs)" = 0 ]')"
+t_check "D4 pair: 3 wrong answers (9 · x · 0) → 'nothing chosen' · exit 1 · nothing paired" \
+    "$(r eval '[ $FAKE_RC = 1 ] && has "nothing chosen" && [ "$(pairs)" = 0 ]')"
 fake_cleanup
 
 new "${TWO[@]}" "paired=$SONY"; FAKE_INPUT="\n1\n"; fake_run "$PAIR"; FAKE_INPUT="\n1\n"; fake_run "$PAIR"
@@ -84,12 +84,11 @@ t_check "D11 connect: already connected → says so · no connect call" \
 fake_cleanup
 
 ok=0; FAKE_OUT=""
-for s in 01_pair_device.sh 02_connect_device.sh devices.sh test_devices.sh; do
+for s in 01_pair_device.sh 02_connect_device.sh test_devices.sh; do
     bash -n "$HERE/$s" || ok=1
-    [ "$s" = devices.sh ] && continue
     out="$(BT_NO_MIRROR_LOG=1 bash "$HERE/$s" --help 2>&1)" && [[ "$out" == *"$s"* ]] || { ok=1; FAKE_OUT+="$s: ${out:0:200}"$'\n'; }
 done
-nums="$(cd "$HERE" && ls *.sh | grep -vE '^(test_.*|devices)\.sh$' | grep -vE '^[0-9]{2}_')"
+nums="$(cd "$HERE" && ls *.sh | grep -vE '^test_.*\.sh$' | grep -vE '^[0-9]{2}_')"
 [ -z "$nums" ] || { ok=1; FAKE_OUT+="unnumbered: $nums"; }
 t_check "D12 every script: --help · bash -n · the ones you run are numbered" $ok
 

@@ -15,46 +15,12 @@
 # Story       PCMAKER-29 · epic PCMAKER-20
 # ─────────────────────────────────────────────────────────────────────────────
 set -uo pipefail
-SCAN_SECONDS="${BT_SCAN_SECONDS:-15}"
+SCAN_SECONDS=15
+BT_SCAN_SECONDS="${BT_SCAN_SECONDS:-$SCAN_SECONDS}"
 
 source "$(cd "$(dirname "$0")" && pwd)/../lib/bluetooth_common.sh"
-source "$(cd "$(dirname "$0")" && pwd)/devices.sh"
+source "$(cd "$(dirname "$0")" && pwd)/../lib/devices_common.sh"
 bt_start "$@"
 
 bt_environment
-bt_ready_or_stop
-
-bt_title "Pair a Bluetooth device"
-bt_say info "put the device in pairing mode now (headphones: hold the power button until the light flashes)"
-printf '  then press Enter '; read -r _ || true; echo
-
-bt_title "Looking for devices (${SCAN_SECONDS} s)"
-bt_run_live bluetoothctl --timeout "$SCAN_SECONDS" scan on
-
-bt_run bluetoothctl devices
-PICK_LINES=()
-while read -r word mac name; do
-    [ "$word" = "Device" ] && [ -n "$mac" ] && PICK_LINES+=("$mac|${name:-$mac}")
-done <<< "$BT_OUT"
-if [ ${#PICK_LINES[@]} = 0 ]; then
-    bt_say fail "✗ no device found — is it in pairing mode and close by? run this script again"
-    exit 1
-fi
-bt_pick "Devices found"
-
-bt_title "Pair · trust · connect: $PICK_NAME"
-bt_info "$PICK_MAC"
-if [ "$INFO_PAIRED" = "yes" ]; then
-    bt_say ok "✓ already paired — pairing skipped"
-else
-    bt_run_live_retry bluetoothctl --agent NoInputNoOutput pair "$PICK_MAC"
-    bt_info "$PICK_MAC"
-    if [ "$INFO_PAIRED" != "yes" ]; then
-        bt_say fail "✗ pairing failed — pairing mode still on? (it switches off after a minute) → run this script again"
-        exit 1
-    fi
-    bt_say ok "✓ paired"
-fi
-[ "$INFO_TRUSTED" = "yes" ] || bt_run_live bluetoothctl trust "$PICK_MAC"
-bt_save_device "${INFO_NAME:-$PICK_NAME}" "$PICK_MAC" "${INFO_ICON:-unknown}"
-bt_connect "$PICK_MAC"
+bt_pair_flow any NoInputNoOutput "Pair a Bluetooth device"

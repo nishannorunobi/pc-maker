@@ -3,6 +3,13 @@
 Offline, no internet, no AI: **`bash <script>.sh`**. Sudo is asked inside the run when needed.
 Plane: epic [2] PCMAKER-20 · story [2.1] PCMAKER-21 — http://localhost:8080/myportfolio/projects/7418beeb-187f-4337-92cd-79671c64d699/issues/
 
+## ▶️ Easiest: the menu
+
+```
+bash app_util/bluetooth/menu/01_bluetooth_menu.sh       every script below, numbered — type a number
+bash app_util/bluetooth/menu/02_desktop_launcher_on.sh  a "Bluetooth" icon that opens the menu (double-click)
+```
+
 ## ▶️ Start here — the usual order
 
 ```
@@ -30,7 +37,7 @@ Files without a number are never run by hand (shared code, tests).
 | the Bluetooth window (optional) | `bash app_util/bluetooth/open/01_open_bluetooth.sh` |
 | connected but no sound | `bash app_util/bluetooth/open/02_open_sound_settings.sh` |
 
-Coming (epic PCMAKER-20): menu + desktop launcher · install / uninstall · on / off / at boot · adapter ·
+Coming (epic PCMAKER-20): install / uninstall · on / off / at boot · adapter ·
 devices (disconnect · forget · battery) · audio profiles · keyboard/mouse · files · phone internet · backup of pairings.
 
 ## Folders
@@ -45,6 +52,7 @@ app_util/bluetooth/
 │             known_fixes.conf       ← symptom | when | action | item — the project's memory of fixes
 ├── devices/  01_pair_device · 02_connect_device (.sh) + devices.sh (sourced)
 │             devices.conf           ← your devices (name | MAC | kind) — written by 01, git-ignored
+├── menu/     01_bluetooth_menu · 02/03 desktop launcher on/off
 └── open/     01_open_bluetooth · 02_open_sound_settings (.sh) + windows.sh (sourced) — optional windows
 ```
 

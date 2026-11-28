@@ -7,6 +7,7 @@
 #                 audio=pipewire|none packages="bluez …" modules="…" drivers="bluetooth btusb"
 #                 windows="blueman-manager pavucontrol" fail="sudo" busy=N (power on answers Busy N times)
 #                 nearby="MAC|name|icon;…" paired="MAC …" connected="MAC …" connect_busy=N connect_fail=1
+#                 battery="MAC=80 …" sinks="name …" cards="pactl list cards text" sendto="blueman-sendto|bluetooth-sendto|"
 #             FAKE_INPUT="\n2\n"           what you would type (Enter, then 2 …)
 #             fake_run script args…     runs it with PATH = the fakes + tools/ only → FAKE_RC FAKE_OUT
 #             fake_calls                every fake program call, in order
@@ -17,14 +18,14 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 FAKE_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FAKE_PROGRAMS="systemctl sudo dpkg-query rpm pacman apt-get dnf pactl bluetoothctl rfkill modprobe journalctl dmesg uname rc-service rc-update blueman-manager pavucontrol gnome-control-center systemsettings"
-FAKE_TOOLS="bash sh seq cat grep sed awk mkdir rm tee date tr cut sort head tail basename dirname readlink ls env sleep touch wc id mktemp chmod ln find timeout setsid"
+FAKE_PROGRAMS="systemctl sudo dpkg-query rpm pacman apt-get dnf pactl bluetoothctl rfkill modprobe journalctl dmesg uname rc-service rc-update blueman-manager pavucontrol gnome-control-center systemsettings btmgmt hciconfig paplay speaker-test nmcli blueman-sendto bluetooth-sendto obexd xdg-open x-terminal-emulator"
+FAKE_TOOLS="bash sh seq tar gzip chown kill cp mv cat grep sed awk mkdir rm tee date tr cut sort head tail basename dirname readlink ls env sleep touch wc id mktemp chmod ln find timeout setsid"
 FAKE_ENV=()
 
 fake_pc_new() {
     local service=disabled active=0 powered=1 adapter=1 soft=0 hard=0 init=systemd pkg=apt audio=pulseaudio
     local packages="bluez blueman pulseaudio-module-bluetooth" modules="module-bluetooth-discover"
-    local drivers="bluetooth btusb" windows="blueman-manager pavucontrol" fail="" busy=0 nearby="" paired="" connected="" connect_busy=0 connect_fail=0 kv
+    local drivers="bluetooth btusb" windows="blueman-manager pavucontrol" fail="" busy=0 nearby="" paired="" connected="" connect_busy=0 connect_fail=0 battery="" sinks="alsa_output.pci-0000_00_1f.3.analog-stereo" cards="" sendto="blueman-sendto" kv
     for kv in "$@"; do local "${kv%%=*}=${kv#*=}"; done
     FAKE="$(mktemp -d "${TMPDIR:-/tmp}/bt_fake_pc_XXXX")"
     local r="$FAKE/root" p t
@@ -39,13 +40,18 @@ fake_pc_new() {
     tr ' ' '\n' <<< "$packages" > "$FAKE/state/packages"; tr ' ' '\n' <<< "$modules" > "$FAKE/state/modules"
     tr ' ' '\n' <<< "$fail" > "$FAKE/state/fail"; : > "$FAKE/calls.log"
     echo "$connect_busy" > "$FAKE/state/connect_busy"; echo "$connect_fail" > "$FAKE/state/connect_fail"
-    : > "$FAKE/state/devices"                       # MAC|name|icon|paired|trusted|connected
+    echo "fake-pc" > "$FAKE/state/alias"; echo no > "$FAKE/state/discoverable"; echo yes > "$FAKE/state/pairable"
+    echo "Controller AA:BB:CC:DD:EE:FF fake-pc [default]" > "$FAKE/state/controllers"
+    tr ' ' '\n' <<< "$sinks" > "$FAKE/state/sinks"; echo "7	0	3	protocol-native.c	float32le 2ch 48000Hz" > "$FAKE/state/sink_inputs"
+    printf '%b' "$cards" > "$FAKE/state/cards"; : > "$FAKE/state/nm"
+    : > "$FAKE/state/devices"                       # MAC|name|icon|paired|trusted|connected|blocked|battery
     local dev mac pd cn
     IFS=';' read -ra devs <<< "$nearby"
     for dev in "${devs[@]}"; do
         mac="${dev%%|*}"; pd=no; cn=no
         [[ " $paired " == *" $mac "* ]] && pd=yes; [[ " $connected " == *" $mac "* ]] && cn=yes
-        echo "$dev|$pd|$pd|$cn" >> "$FAKE/state/devices"
+        local bat=""; [[ " $battery " == *" $mac="* ]] && { bat="${battery#*"$mac"=}"; bat="${bat%% *}"; }
+        echo "$dev|$pd|$pd|$cn|no|$bat" >> "$FAKE/state/devices"
     done
 
     local skip=" "
@@ -53,6 +59,7 @@ fake_pc_new() {
     if [ "$init" = "systemd" ]; then skip+="rc-service rc-update "; else skip+="systemctl "; fi
     [ "$audio" = "none" ] && skip+="pactl "
     for p in blueman-manager pavucontrol gnome-control-center systemsettings; do [[ " $windows " == *" $p "* ]] || skip+="$p "; done
+    for p in blueman-sendto bluetooth-sendto; do [[ " $sendto " == *" $p "* ]] || skip+="$p "; done
     for p in $FAKE_PROGRAMS; do [[ "$skip" == *" $p "* ]] || ln -s "$FAKE_LIB/fake_program.sh" "$FAKE/bin/$p"; done
     for t in $FAKE_TOOLS; do p="$(command -v "$t")" && ln -s "$p" "$FAKE/tools/$t"; done
 }

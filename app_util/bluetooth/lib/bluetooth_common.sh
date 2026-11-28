@@ -181,8 +181,26 @@ bt_package_version() {
 }
 
 # ── fix actions (known_fixes.conf names these → the command for THIS PC) ─────────
-bt_install_cmd() {
-    case "$BT_PKG" in dnf) echo "dnf install -y" ;; pacman) echo "pacman -S --noconfirm --needed" ;; *) echo "apt-get install -y" ;; esac
+bt_pkg_cmd() {     # install | remove | purge | reinstall | refresh → the package command of this PC
+    case "$BT_PKG:$1" in
+        dnf:install)       echo "dnf install -y" ;;          pacman:install)   echo "pacman -S --noconfirm --needed" ;;
+        dnf:remove)        echo "dnf remove -y" ;;           pacman:remove)    echo "pacman -R --noconfirm" ;;
+        dnf:purge)         echo "dnf remove -y" ;;           pacman:purge)     echo "pacman -Rns --noconfirm" ;;
+        dnf:reinstall)     echo "dnf reinstall -y" ;;        pacman:reinstall) echo "pacman -S --noconfirm" ;;
+        dnf:refresh)       echo "dnf makecache" ;;           pacman:refresh)   echo "pacman -Sy" ;;
+        *:remove)          echo "apt-get remove -y" ;;       *:purge)          echo "apt-get purge -y" ;;
+        *:reinstall)       echo "apt-get install --reinstall -y" ;;
+        *:refresh)         echo "apt-get update" ;;          *)                echo "apt-get install -y" ;;
+    esac
+}
+bt_install_cmd() { bt_pkg_cmd install; }
+
+bt_service_cmd() { # start | stop | restart | boot_on | boot_off  service → the command for this init
+    if [ "$BT_INIT" = "openrc" ]; then
+        case "$1" in boot_on) echo "rc-update add $2 default" ;; boot_off) echo "rc-update del $2 default" ;; *) echo "rc-service $2 $1" ;; esac
+    else
+        case "$1" in boot_on) echo "systemctl enable $2" ;; boot_off) echo "systemctl disable $2" ;; *) echo "systemctl $1 $2" ;; esac
+    fi
 }
 
 bt_action_cmds() { # action arg → one line per command: "S cmd…" (needs sudo) · "- cmd…" · none for advice · rc 2 unknown
@@ -190,10 +208,17 @@ bt_action_cmds() { # action arg → one line per command: "S cmd…" (needs sudo
         service.enable)
             if [ "$BT_INIT" = "openrc" ]; then echo "S rc-update add $2 default"; echo "S rc-service $2 start"
             else echo "S systemctl enable --now $2"; fi ;;
+        service.start|service.stop|service.restart|service.boot_on|service.boot_off)
+                           echo "S $(bt_service_cmd "${1#service.}" "$2")" ;;
         rfkill.unblock)    echo "S rfkill unblock $2" ;;
+        rfkill.block)      echo "S rfkill block $2" ;;
         module.load)       echo "S modprobe $2" ;;
-        package.install)   echo "S $(bt_install_cmd) $(bt_package "$2")" ;;
+        module.unload)     echo "S modprobe -r $2" ;;
+        package.install|package.remove|package.purge|package.reinstall)
+                           echo "S $(bt_pkg_cmd "${1#package.}") $(bt_package "$2")" ;;
+        package.refresh)   echo "S $(bt_pkg_cmd refresh)" ;;
         adapter.power_on)  echo "- bluetoothctl power on" ;;
+        adapter.power_off) echo "- bluetoothctl power off" ;;
         audio.load_module) echo "- pactl load-module $2" ;;
         advice)            ;;
         *)                 return 2 ;;
@@ -211,6 +236,6 @@ bt_do_action() {   # action arg → 0 when every command exited 0 (advice → 1:
         else bt_run_live_retry ${line#* } || rc=1; fi
     done 3<<< "$cmds"
     # the service just started → give the adapter its moment before anything checks it again
-    [ "$1" = "service.enable" ] && [ $rc = 0 ] && { bt_wait_adapter || bt_say info "adapter not powered yet — the next fix powers it on"; }
+    [[ "$1" == service.enable || "$1" == service.start || "$1" == service.restart ]] && [ $rc = 0 ] && { bt_wait_adapter || bt_say info "adapter not powered yet — the next fix powers it on"; }
     return $rc
 }
